@@ -1,0 +1,1266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PANDUAN KUALITI DAN TEKNIK DALAM PENYEDIAAN SARAPAN PAGI TEMPATAN DAN ANTARABANGSA</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  min-height: 100vh;
+  padding: 20px;
+  color: #333;
+}
+.container {
+  max-width: 700px;
+  margin: 0 auto;
+}
+.header {
+  text-align: center;
+  color: #fff;
+  padding: 30px 20px;
+}
+.header h1 {
+  font-size: 28px;
+  font-weight: 700;
+  margin-bottom: 8px;
+  text-shadow: 0 2px 10px rgba(0,0,0,0.2);
+}
+.header .meta {
+  font-size: 14px;
+  opacity: 0.9;
+}
+.progress-bar {
+  background: rgba(255,255,255,0.3);
+  border-radius: 10px;
+  height: 8px;
+  margin: 20px 0;
+  overflow: hidden;
+}
+.progress-fill {
+  background: #fff;
+  height: 100%;
+  width: 0%;
+  transition: width 0.4s ease;
+  border-radius: 10px;
+}
+.question {
+  background: #fff;
+  border-radius: 16px;
+  padding: 30px;
+  box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+  display: none;
+}
+.question.active { display: block; }
+.q-header {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 20px;
+  font-size: 13px;
+  color: #888;
+}
+.q-number { font-weight: 600; color: #667eea; }
+.q-text {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.5;
+  margin-bottom: 25px;
+  color: #222;
+}
+.options { display: flex; flex-direction: column; gap: 12px; }
+.option {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 16px 18px;
+  border: 2px solid #e8e8e8;
+  border-radius: 12px;
+  background: #fafafa;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-align: left;
+  font-size: 15px;
+  width: 100%;
+}
+.option:hover:not(.disabled) {
+  border-color: #667eea;
+  background: #f5f3ff;
+}
+.option.selected {
+  border-color: #667eea;
+  background: #ede9fe;
+}
+.option.correct {
+  border-color: #22c55e;
+  background: #dcfce7;
+}
+.option.incorrect {
+  border-color: #ef4444;
+  background: #fee2e2;
+}
+.option.disabled { cursor: default; opacity: 0.7; }
+.option.show-correct {
+  border-color: #22c55e;
+  background: #dcfce7;
+  opacity: 1;
+}
+.opt-label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #e8e8e8;
+  font-weight: 700;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+.option.selected .opt-label { background: #667eea; color: #fff; }
+.option.correct .opt-label { background: #22c55e; color: #fff; }
+.option.incorrect .opt-label { background: #ef4444; color: #fff; }
+.opt-text { padding-top: 5px; line-height: 1.5; }
+.feedback {
+  margin-top: 20px;
+  padding: 16px;
+  border-radius: 10px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.feedback.correct { background: #dcfce7; color: #166534; }
+.feedback.incorrect { background: #fee2e2; color: #991b1b; }
+.feedback strong { display: block; margin-bottom: 6px; font-size: 15px; }
+.next-btn {
+  margin-top: 20px;
+  width: 100%;
+  padding: 14px;
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.next-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(102,126,234,0.4); }
+.hidden { display: none !important; }
+.results {
+  background: #fff;
+  border-radius: 16px;
+  padding: 40px;
+  text-align: center;
+  box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+  display: none;
+}
+.results.active { display: block; }
+.results h2 { font-size: 28px; margin-bottom: 10px; color: #333; }
+.results .score { font-size: 64px; font-weight: 700; color: #667eea; margin: 20px 0; }
+.results .score-text { font-size: 18px; color: #666; margin-bottom: 30px; }
+.restart-btn {
+  padding: 14px 40px;
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Math CSS */
+.math, .math-block { font-family: "Times New Roman", Times, serif; font-style: italic; }
+.math-block { display: block; text-align: center; margin: 10px 0; font-size: 110%; }
+.frac { 
+  display: inline-flex; 
+  flex-direction: column; 
+  align-items: center; 
+  vertical-align: middle; 
+  margin: 0 3px;
+  font-size: 0.9em;
+}
+.frac-num { 
+  border-bottom: 1px solid currentColor; 
+  padding: 0 4px 2px; 
+  line-height: 1.2;
+}
+.frac-den { 
+  padding: 2px 4px 0; 
+  line-height: 1.2;
+}
+.sqrt { white-space: nowrap; }
+.sqrt-content { 
+  border-top: 1px solid currentColor; 
+  padding: 0 3px;
+  margin-left: 2px;
+}
+sup, sub { font-size: 0.75em; }
+sup { vertical-align: super; }
+sub { vertical-align: sub; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>PANDUAN KUALITI DAN TEKNIK DALAM PENYEDIAAN SARAPAN PAGI TEMPATAN DAN ANTARABANGSA</h1>
+    <div class="meta">30 questions</div>
+    <div class="progress-bar"><div class="progress-fill"></div></div>
+  </div>
+  
+  <div id="quiz-container">
+    
+        <div class="question" data-index="0">
+          <div class="q-header">
+            <span class="q-number">Question 1</span>
+            <span class="q-of">of 30</span>
+          </div>
+          <div class="q-text">Mengapakah pemilihan kaedah memasak seperti mengukus dan membakar dianggap penting dalam penyediaan sarapan pagi?</div>
+          <div class="options">
+        <button class="option" data-label="A" data-correct="true" data-rationale="Kaedah lembap atau kering tanpa rendaman minyak membantu mengurangkan kandungan lemak dalam hidangan.">
+          <span class="opt-label">A</span>
+          <span class="opt-text">Untuk menjaga kesihatan dengan mengurangkan penggunaan minyak.</span>
+        </button>
+      
+        <button class="option" data-label="B" data-correct="false" data-rationale="Kaedah memasak biasanya tidak menentukan tahap kemasinan, sebaliknya ia ditentukan oleh perasa yang ditambah.">
+          <span class="opt-label">B</span>
+          <span class="opt-text">Untuk memastikan makanan mempunyai rasa yang lebih masin.</span>
+        </button>
+      
+        <button class="option" data-label="C" data-correct="false" data-rationale="Suhu penyimpanan adalah faktor utama ketahanan makanan, bukannya teknik mengukus atau membakar semata-mata.">
+          <span class="opt-label">C</span>
+          <span class="opt-text">Untuk membolehkan makanan disimpan lebih lama dalam suhu bilik.</span>
+        </button>
+      
+        <button class="option" data-label="D" data-correct="false" data-rationale="Mengukus dan membakar sebenarnya bertujuan untuk meminimumkan penggunaan lemak tambahan.">
+          <span class="opt-label">D</span>
+          <span class="opt-text">Untuk meningkatkan penggunaan lemak tepu dalam hidangan.</span>
+        </button>
+      </div>
+          <div class="feedback hidden"></div>
+          <button class="next-btn hidden">Next Question →</button>
+        </div>
+      
+        <div class="question" data-index="1">
+          <div class="q-header">
+            <span class="q-number">Question 2</span>
+            <span class="q-of">of 30</span>
+          </div>
+          <div class="q-text">Apakah teknik memasak yang digunakan untuk menyediakan sambal ikan bilis bagi hidangan Nasi Lemak?</div>
+          <div class="options">
+        <button class="option" data-label="A" data-correct="true" data-rationale="Mereneh dengan api sederhana membolehkan cili masak dengan sekata dan mengeluarkan minyak untuk rasa yang lebih sedap.">
+          <span class="opt-label">A</span>
+          <span class="opt-text">Mereneh sehingga pecah minyak.</span>
+        </button>
+      
+        <button class="option" data-label="B" data-correct="false" data-rationale="Merebus biasanya digunakan untuk telur atau nasi, bukannya untuk menghasilkan sambal yang berminyak.">
+          <span class="opt-label">B</span>
+          <span class="opt-text">Merebus dalam air yang banyak.</span>
+        </button>
+      
+        <button class="option" data-label="C" data-correct="false" data-rationale="Mengukus tidak akan menghasilkan tekstur sambal yang pecah minyak dan garing.">
+          <span class="opt-label">C</span>
+          <span class="opt-text">Mengukus dalam periuk pengukus.</span>
+        </button>
+      
+        <button class="option" data-label="D" data-correct="false" data-rationale="Membakar biasanya digunakan untuk pastri atau daging, bukan teknik standard untuk sambal tradisional.">
+          <span class="opt-label">D</span>
+          <span class="opt-text">Membakar di dalam oven.</span>
+        </button>
+      </div>
+          <div class="feedback hidden"></div>
+          <button class="next-btn hidden">Next Question →</button>
+        </div>
+      
+        <div class="question" data-index="2">
+          <div class="q-header">
+            <span class="q-number">Question 3</span>
+            <span class="q-of">of 30</span>
+          </div>
+          <div class="q-text">Bagi penyediaan Nasi Lemak, apakah dua proses yang boleh terlibat dalam memasak nasinya?</div>
+          <div class="options">
+        <button class="option" data-label="A" data-correct="true" data-rationale="Nasi boleh direbus bersama santan dan kemudian dikukus untuk memastikan ia masak dengan tekstur yang cantik.">
+          <span class="opt-label">A</span>
+          <span class="opt-text">Merebus dan mengukus.</span>
+        </button>
+      
+        <button class="option" data-label="B" data-correct="false" data-rationale="Menggoreng tohor biasanya digunakan untuk lauk seperti ikan bilis, bukannya untuk memasak nasi.">
+          <span class="opt-label">B</span>
+          <span class="opt-text">Mereneh dan menggoreng tohor.</span>
+        </button>
+      
+        <button class="option" data-label="C" data-correct="false" data-rationale="Membakar nasi akan menghasilkan tekstur yang keras dan bukan kaedah standard Nasi Lemak.">
+          <span class="opt-label">C</span>
+          <span class="opt-text">Membakar dan mencelur.</span>
+        </button>
+      
+        <button class="option" data-label="D" data-correct="false" data-rationale="Memanggang nasi bukan teknik untuk mendapatkan tekstur nasi lemak yang lembut dan berlemak.">
+          <span class="opt-label">D</span>
+          <span class="opt-text">Menumis dan memanggang.</span>
+        </button>
+      </div>
+          <div class="feedback hidden"></div>
+          <button class="next-btn hidden">Next Question →</button>
+        </div>
+      
+        <div class="question" data-index="3">
+          <div class="q-header">
+            <span class="q-number">Question 4</span>
+            <span class="q-of">of 30</span>
+          </div>
+          <div class="q-text">Bagaimanakah tekstur nasi himpit dihasilkan mengikut sumber yang diberikan?</div>
+          <div class="options">
+        <button class="option" data-label="A" data-correct="true" data-rationale="Proses menghimpit dalam acuan adalah langkah kritikal untuk memastikan nasi menjadi padat dan mudah dipotong.">
+          <span class="opt-label">A</span>
+          <span class="opt-text">Direbus sehingga masak dan kemudian dimasukkan ke dalam acuan untuk dipadatkan.</span>
+        </button>
+      
+        <button class="option" data-label="B" data-correct="false" data-rationale="Ini adalah teknik yang lebih sinonim dengan penyediaan Nasi Dagang.">
+          <span class="opt-label">B</span>
+          <span class="opt-text">Dikukus dua kali dengan santan pekat.</span>
+        </button>
+      
+        <button class="option" data-label="C" data-correct="false" data-rationale="Nasi himpit tidak digoreng; menggoreng akan mengubah tekstur lembutnya menjadi garing.">
+          <span class="opt-label">C</span>
+          <span class="opt-text">Digoreng dengan minyak yang sedikit sehingga keperangan.</span>
+        </button>
+      
+        <button class="option" data-label="D" data-correct="false" data-rationale="Membakar akan menghilangkan kelembapan yang diperlukan untuk memadatkan nasi himpit.">
+          <span class="opt-label">D</span>
+          <span class="opt-text">Dibakar di dalam ketuhar sehingga kering.</span>
+        </button>
+      </div>
+          <div class="feedback hidden"></div>
+          <button class="next-btn hidden">Next Question →</button>
+        </div>
+      
+        <div class="question" data-index="4">
+          <div class="q-header">
+            <span class="q-number">Question 5</span>
+            <span class="q-of">of 30</span>
+          </div>
+          <div class="q-text">Apakah bahan yang memberikan warna biru pada nasi dalam hidangan Nasi Kerabu?</div>
+          <div class="options">
+        <button class="option" data-label="A" data-correct="true" data-rationale="Air rebusan bunga telang adalah pewarna semula jadi yang memberikan warna biru ikonik kepada Nasi Kerabu.">
+          <span class="opt-label">A</span>
+          <span class="opt-text">Bunga telang.</span>
+        </button>
+      
+        <button class="option" data-label="B" data-correct="false" data-rationale="Daun pandan memberikan aroma dan warna hijau, bukan warna biru.">
+          <span class="opt-label">B</span>
+          <span class="opt-text">Daun pandan.</span>
+        </button>
+      
+        <button class="option" data-label="C" data-correct="false" data-rationale="Kunyit digunakan untuk memberikan warna kuning dalam masakan.">
+          <span class="opt-label">C</span>
+          <span class="opt-text">Kunyit hidup.</span>
+        </button>
+      
+        <button class="option" data-label="D" data-correct="false" data-rationale="Asam keping digunakan untuk memberi rasa masam, bukan untuk tujuan pewarnaan.">
+          <span class="opt-label">D</span>
+          <span class="opt-text">Asam keping.</span>
+        </button>
+      </div>
+          <div class="feedback hidden"></div>
+          <button class="next-btn hidden">Next Question →</button>
+        </div>
+      
+        <div class="question" data-index="5">
+          <div class="q-header">
+            <span class="q-number">Question 6</span>
+            <span class="q-of">of 30</span>
+          </div>
+          <div class="q-text">Antara berikut, hidangan manakah yang menggunakan teknik 'pan frying' (menggoreng tohor) dalam penyediaannya?</div>
+          <div class="options">
+        <button class="option" data-label="A" data-correct="true" data-rationale="Roti canai dimasak di atas kuali leper dengan sedikit minyak untuk mendapatkan permukaan yang garing.">
+          <span class="opt-label">A</span>
+          <span class="opt-text">Roti Canai.</span>
+        </button>
+      
+        <button class="option" data-label="B" data-correct="false" data-rationale="Nasi Dagang disediakan melalui teknik mengukus, bukannya menggunakan kuali leper.">
+          <span class="opt-label">B</span>
+          <span class="opt-text">Nasi Dagang.</span>
+        </button>
+      
+        <button class="option" data-label="C" data-correct="false" data-rationale="Dim Sum biasanya dikukus di dalam pengukus buluh untuk mengekalkan kelembapannya.">
+          <span class="opt-label">C</span>
+          <span class="opt-text">Dim Sum.</span>
+        </button>
+      
+        <button class="option" data-label="D" data-correct="false" data-rationale="Bubur nasi memerlukan kuantiti air yang banyak (merebus), bukan menggoreng di atas pan.">
+          <span class="opt-label">D</span>
+          <span class="opt-text">Bubur Nasi.</span>
+        </button>
+      </div>
+          <div class="feedback hidden"></div>
+          <button class="next-btn hidden">Next Question →</button>
+        </div>
+      
+        <div class="question" data-index="6">
+          <div class="q-header">
+            <span class="q-number">Question 7</span>
+            <span class="q-of">of 30</span>
+          </div>
+          <div class="q-text">Apakah perbezaan utama proses penyediaan bubur nasi berbanding nasi biasa?</div>
+          <div class="options">
+        <button class="option" data-label="A" data-correct="true" data-rationale="Nisbah air yang tinggi adalah kunci untuk mendapatkan tekstur bubur yang cair dan lembut.">
+          <span class="opt-label">A</span>
+          <span class="opt-text">Bubur nasi direbus dengan air yang lebih banyak sehingga hancur.</span>
+        </button>
+      
+        <button class="option" data-label="B" data-correct="false" data-rationale="Mengukus tidak akan menghasilkan tekstur berair yang diperlukan untuk bubur.">
+          <span class="opt-label">B</span>
+          <span class="opt-text">Bubur nasi hanya boleh disediakan dengan teknik mengukus.</span>
+        </button>
+      
+        <button class="option" data-label="C" data-correct="false" data-rationale="Menggoreng beras akan menjadikannya keras dan sukar untuk menjadi bubur yang lembut.">
+          <span class="opt-label">C</span>
+          <span class="opt-text">Bubur nasi memerlukan beras yang digoreng terlebih dahulu.</span>
+        </button>
+      
+        <button class="option" data-label="D" data-correct="false" data-rationale="Semua jenis bubur mengikut teks memerlukan proses merebus dengan haba.">
+          <span class="opt-label">D</span>
+          <span class="opt-text">Bubur nasi tidak memerlukan haba semasa penyediaan.</span>
+        </button>
+      </div>
+          <div class="feedback hidden"></div>
+          <button class="next-btn hidden">Next Question →</button>
+        </div>
+      
+        <div class="question" data-index="7">
+          <div class="q-header">
+            <span class="q-number">Question 8</span>
+            <span class="q-of">of 30</span>
+          </div>
+          <div class="q-text">Apakah kaedah memasak yang digunakan untuk menghasilkan Scones?</div>
+          <div class="options">
+        <button class="option" data-label="A" data-correct="true" data-rationale="Scones adalah produk bakeri yang memerlukan haba kering di dalam oven untuk naik dan masak.">
+          <span class="opt-label">A</span>
+          <span class="opt-text">Membakar.</span>
+        </button>
+      
+        <button class="option" data-label="B" data-correct="false" data-rationale="Mengukus akan menghasilkan tekstur yang lembap dan kenyal, bukan tekstur garing yang ada pada scones.">
+          <span class="opt-label">B</span>
+          <span class="opt-text">Mengukus.</span>
+        </button>
+      
+        <button class="option" data-label="C" data-correct="false" data-rationale="Menggoreng akan menjadikan scones terlalu berminyak dan tidak mengikut kaedah tradisional antarabangsa.">
+          <span class="opt-label">C</span>
+          <span class="opt-text">Menggoreng dalam minyak penuh.</span>
+        </button>
+      
+        <button class="option" data-label="D" data-correct="false" data-rationale="Mereneh melibatkan cecair, manakala scones memerlukan persekitaran yang kering di dalam ketuhar.">
+          <span class="opt-label">D</span>
+          <span class="opt-text">Mereneh.</span>
+        </button>
+      </div>
+          <div class="feedback hidden"></div>
+          <button class="next-btn hidden">Next Question →</button>
+        </div>
+      
+        <div class="question" data-index="8">
+          <div class="q-header">
+            <span class="q-number">Question 9</span>
+            <span class="q-of">of 30</span>
+          </div>
+          <div class="q-text">Hidangan sarapan antarabangsa manakah yang memerlukan peralatan khas yang dikenali sebagai 'iron'?</div>
+          <div class="options">
+        <button class="option" data-label="A" data-correct="true" data-rationale="Waffle iron memberikan bentuk corak kotak-kotak yang unik dan tekstur garing kepada bater waffle.">
+          <span class="opt-label">A</span>
+          <span class="opt-text">Waffle.</span>
+        </button>
+      
+        <button class="option" data-label="B" data-correct="false" data-rationale="Pancake biasanya dimasak di atas kuali non-stick biasa (griddle/pan).">
+          <span class="opt-label">B</span>
+          <span class="opt-text">Pancake.</span>
+        </button>
+      
+        <button class="option" data-label="C" data-correct="false" data-rationale="Omelette hanya memerlukan kuali penggoreng biasa untuk melipat telur.">
+          <span class="opt-label">C</span>
+          <span class="opt-text">Omelette.</span>
+        </button>
+      
+        <button class="option" data-label="D" data-correct="false" data-rationale="French toast dimasak di atas kuali leper selepas dicelup dengan adunan telur.">
+          <span class="opt-label">D</span>
+          <span class="opt-text">French Toast.</span>
+        </button>
+      </div>
+          <div class="feedback hidden"></div>
+          <button class="next-btn hidden">Next Question →</button>
+        </div>
+      
+        <div class="question" data-index="9">
+          <div class="q-header">
+            <span class="q-number">Question 10</span>
+            <span class="q-of">of 30</span>
+          </div>
+          <div class="q-text">Dalam aspek kualiti, apakah yang dimaksudkan dengan 'Konsisten'?</div>
+          <div class="options">
+        <button class="option" data-label="A" data-correct="true" data-rationale="Konsistensi memastikan pelanggan mendapat pengalaman yang sama tanpa mengira bila hidangan itu dipesan.">
+          <span class="opt-label">A</span>
+          <span class="opt-text">Mempunyai rasa, tekstur, dan saiz yang seragam setiap kali disediakan.</span>
+        </button>
+      
+        <button class="option" data-label="B" data-correct="false" data-rationale="Harga bahan tidak menjamin keseragaman hasil masakan.">
+          <span class="opt-label">B</span>
+          <span class="opt-text">Menggunakan bahan yang paling mahal dalam setiap hidangan.</span>
+        </button>
+      
+        <button class="option" data-label="C" data-correct="false" data-rationale="Keseragaman adalah lawan kepada perubahan yang tidak terancang dalam kualiti makanan.">
+          <span class="opt-label">C</span>
+          <span class="opt-text">Menyediakan menu yang sentiasa berubah-ubah setiap hari.</span>
+        </button>
+      
+        <button class="option" data-label="D" data-correct="false" data-rationale="Konsisten merujuk kepada kualiti penghasilan, bukan kepelbagaian pilihan menu.">
+          <span class="opt-label">D</span>
+          <span class="opt-text">Hanya menyediakan satu jenis hidangan sahaja di sesebuah restoran.</span>
+        </button>
+      </div>
+          <div class="feedback hidden"></div>
+          <button class="next-btn hidden">Next Question →</button>
+        </div>
+      
+        <div class="question" data-index="10">
+          <div class="q-header">
+            <span class="q-number">Question 11</span>
+            <span class="q-of">of 30</span>
+          </div>
+          <div class="q-text">Bagaimanakah tekstur Roti Canai yang berkualiti diterangkan dalam teks?</div>
+          <div class="options">
+        <button class="option" data-label="A" data-correct="true" data-rationale="Tekstur ini dicapai melalui teknik penebaran yang betul dan kawalan suhu semasa menggoreng tohor.">
+          <span class="opt-label">A</span>
+          <span class="opt-text">Luaran yang rangup tetapi lembut di bahagian dalam.</span>
+        </button>
+      
+        <button class="option" data-label="B" data-correct="false" data-rationale="Jika terlalu keras, roti canai akan sukar dimakan dan dianggap tidak berkualiti.">
+          <span class="opt-label">B</span>
+          <span class="opt-text">Keras dan garing sepenuhnya seperti biskut.</span>
+        </button>
+      
+        <button class="option" data-label="C" data-correct="false" data-rationale="Tekstur melekit biasanya menandakan doh yang belum masak dengan sempurna.">
+          <span class="opt-label">C</span>
+          <span class="opt-text">Sangat lembap dan melekit apabila disentuh.</span>
+        </button>
+      
+        <button class="option" data-label="D" data-correct="false" data-rationale="Doh roti canai tidak menggunakan agen penaik seperti kek, jadi teksturnya lebih kepada berlapis.">
+          <span class="opt-label">D</span>
+          <span class="opt-text">Sama seperti tekstur kek yang gebu.</span>
+        </button>
+      </div>
+          <div class="feedback hidden"></div>
+          <button class="next-btn hidden">Next Question →</button>
+        </div>
+      
+        <div class="question" data-index="11">
+          <div class="q-header">
+            <span class="q-number">Question 12</span>
+            <span class="q-of">of 30</span>
+          </div>
+          <div class="q-text">Apakah elemen yang membentuk aspek 'Pemakanan Seimbang' dalam sarapan pagi tempatan?</div>
+          <div class="options">
+        <button class="option" data-label="A" data-correct="true" data-rationale="Gabungan kumpulan makanan ini memastikan tubuh mendapat nutrien yang lengkap untuk memulakan hari.">
+          <span class="opt-label">A</span>
+          <span class="opt-text">Kombinasi karbohidrat, protein, serat, dan minuman sihat.</span>
+        </button>
+      
+        <button class="option" data-label="B" data-correct="false" data-rationale="Karbohidrat sahaja tidak mencukupi untuk keseimbangan nutrien tanpa protein dan serat.">
+          <span class="opt-label">B</span>
+          <span class="opt-text">Hanya fokus kepada pengambilan karbohidrat yang tinggi.</span>
+        </button>
+      
+        <button class="option" data-label="C" data-correct="false" data-rationale="Pewarna tiruan bukan komponen nutrien dan tidak menyumbang kepada keseimbangan pemakanan.">
+          <span class="opt-label">C</span>
+          <span class="opt-text">Penggunaan pewarna tiruan yang menarik selera.</span>
+        </button>
+      
+        <button class="option" data-label="D" data-correct="false" data-rationale="Lemak berlebihan boleh memudaratkan kesihatan dan tidak dianggap seimbang.">
+          <span class="opt-label">D</span>
+          <span class="opt-text">Mengutamakan makanan yang mempunyai kandungan lemak yang tinggi.</span>
+        </button>
+      </div>
+          <div class="feedback hidden"></div>
+          <button class="next-btn hidden">Next Question →</button>
+        </div>
+      
+        <div class="question" data-index="12">
+          <div class="q-header">
+            <span class="q-number">Question 13</span>
+            <span class="q-of">of 30</span>
+          </div>
+          <div class="q-text">Dalam konteks sarapan antarabangsa, apakah maksud tekstur 'flaky' pada French Croissant?</div>
+          <div class="options">
+        <button class="option" data-label="A" data-correct="true" data-rationale="Ini adalah ciri utama pastri yang dibuat dengan teknik perlapisan mentega dan doh (lamination).">
+          <span class="opt-label">A</span>
+          <span class="opt-text">Tekstur yang rapuh, berlapis-lapis, dan mudah pecah.</span>
+        </button>
+      
+        <button class="option" data-label="B" data-correct="false" data-rationale="Croissant yang kenyal menandakan teknik penyediaan yang salah atau produk yang sudah lama.">
+          <span class="opt-label">B</span>
+          <span class="opt-text">Tekstur yang kenyal dan sukar dikunyah.</span>
+        </button>
+      
+        <button class="option" data-label="C" data-correct="false" data-rationale="Pastri 'flaky' tidak padat; ia mempunyai ruang udara di antara lapisan-lapisannya.">
+          <span class="opt-label">C</span>
+          <span class="opt-text">Permukaan yang licin dan padat.</span>
+        </button>
+      
+        <button class="option" data-label="D" data-correct="false" data-rationale="Croissant yang baik haruslah ringan dan tidak mengandungi kelembapan berlebihan di dalamnya.">
+          <span class="opt-label">D</span>
+          <span class="opt-text">Bahagian dalam yang berair atau basah.</span>
+        </button>
+      </div>
+          <div class="feedback hidden"></div>
+          <button class="next-btn hidden">Next Question →</button>
+        </div>
+      
+        <div class="question" data-index="13">
+          <div class="q-header">
+            <span class="q-number">Question 14</span>
+            <span class="q-of">of 30</span>
+          </div>
+          <div class="q-text">Bahan manakah yang dikategorikan sebagai sumber 'Protein' dalam sarapan tempatan mengikut panduan kualiti?</div>
+          <div class="options">
+        <button class="option" data-label="A" data-correct="true" data-rationale="Kedua-dua bahan ini merupakan sumber protein utama (haiwan dan tumbuhan) yang sering dijumpai dalam sarapan Malaysia.">
+          <span class="opt-label">A</span>
+          <span class="opt-text">Ikan bilis dan tempeh.</span>
+        </button>
+      
+        <button class="option" data-label="B" data-correct="false" data-rationale="Timun dan ulam dikategorikan sebagai sumber serat, bukan protein.">
+          <span class="opt-label">B</span>
+          <span class="opt-text">Timun dan ulam-ulaman.</span>
+        </button>
+      
+        <button class="option" data-label="C" data-correct="false" data-rationale="Bahan berasaskan tepung dan beras ini adalah sumber karbohidrat utama.">
+          <span class="opt-label">C</span>
+          <span class="opt-text">Nasi lemak dan roti canai.</span>
+        </button>
+      
+        <button class="option" data-label="D" data-correct="false" data-rationale="Minuman ini biasanya tidak membekalkan protein kecuali jika ditambah susu dalam jumlah besar.">
+          <span class="opt-label">D</span>
+          <span class="opt-text">Teh O dan Kopi O.</span>
+        </button>
+      </div>
+          <div class="feedback hidden"></div>
+          <button class="next-btn hidden">Next Question →</button>
+        </div>
+      
+        <div class="question" data-index="14">
+          <div class="q-header">
+            <span class="q-number">Question 15</span>
+            <span class="q-of">of 30</span>
+          </div>
+          <div class="q-text">Apakah ciri utama hidangan 'Japanese Tamago Sando' dari segi tekstur?</div>
+          <div class="options">
+        <button class="option" data-label="A" data-correct="true" data-rationale="Kehalusan tekstur telur adalah standard kualiti bagi sandwic telur gaya Jepun ini.">
+          <span class="opt-label">A</span>
+          <span class="opt-text">Telurnya mestilah halus.</span>
+        </button>
+      
+        <button class="option" data-label="B" data-correct="false" data-rationale="Tekstur yang keras akan merosakkan kelembutan sandwic tersebut.">
+          <span class="opt-label">B</span>
+          <span class="opt-text">Telurnya mestilah garing dan keras.</span>
+        </button>
+      
+        <button class="option" data-label="C" data-correct="false" data-rationale="Sandwic biasanya menggunakan roti yang lembut agar sesuai dengan inti yang halus.">
+          <span class="opt-label">C</span>
+          <span class="opt-text">Roti yang digunakan mestilah sangat liat.</span>
+        </button>
+      
+        <button class="option" data-label="D" data-correct="false" data-rationale="Rasa pedas tidak merujuk kepada kualiti tekstur.">
+          <span class="opt-label">D</span>
+          <span class="opt-text">Mempunyai rasa pedas yang melampau.</span>
+        </button>
+      </div>
+          <div class="feedback hidden"></div>
+          <button class="next-btn hidden">Next Question →</button>
+        </div>
+      
+        <div class="question" data-index="15">
+          <div class="q-header">
+            <span class="q-number">Question 16</span>
+            <span class="q-of">of 30</span>
+          </div>
+          <div class="q-text">Mengapakah kebersihan dan keselamatan makanan sangat ditekankan dalam penyediaan sarapan?</div>
+          <div class="options">
+        <button class="option" data-label="A" data-correct="true" data-rationale="Penyimpanan dan penyediaan yang bersih adalah kunci untuk mengelakkan keracunan makanan.">
+          <span class="opt-label">A</span>
+          <span class="opt-text">Untuk mengelakkan pembiakan bakteria dan pencemaran.</span>
+        </button>
+      
+        <button class="option" data-label="B" data-correct="false" data-rationale="Kebersihan berkaitan dengan kesihatan, manakala harga berkaitan dengan penjenamaan dan kos.">
+          <span class="opt-label">B</span>
+          <span class="opt-text">Untuk memastikan rupa makanan kelihatan lebih mahal.</span>
+        </button>
+      
+        <button class="option" data-label="C" data-correct="false" data-rationale="Pendedahan yang lama sebenarnya meningkatkan risiko pencemaran walaupun pada mulanya ia bersih.">
+          <span class="opt-label">C</span>
+          <span class="opt-text">Supaya makanan boleh dibiarkan terdedah sepanjang hari.</span>
+        </button>
+      
+        <button class="option" data-label="D" data-correct="false" data-rationale="Hiasan adalah sebahagian daripada penampilan, bukan keselamatan makanan.">
+          <span class="opt-label">D</span>
+          <span class="opt-text">Hanya untuk memenuhi syarat hiasan pinggan.</span>
+        </button>
+      </div>
+          <div class="feedback hidden"></div>
+          <button class="next-btn hidden">Next Question →</button>
+        </div>
+      
+        <div class="question" data-index="16">
+          <div class="q-header">
+            <span class="q-number">Question 17</span>
+            <span class="q-of">of 30</span>
+          </div>
+          <div class="q-text">Antara berikut, yang manakah merupakan contoh hidangan sarapan pagi antarabangsa yang tidak melibatkan proses memasak?</div>
+          <div class="options">
+        <button class="option" data-label="A" data-correct="true" data-rationale="Buah-buahan hanya memerlukan kemahiran memotong dan persembahan tanpa bantuan haba.">
+          <span class="opt-label">A</span>
+          <span class="opt-text">Cuts Fruits (Buah-buahan potong).</span>
+        </button>
+      
+        <button class="option" data-label="B" data-correct="false" data-rationale="Muffins memerlukan proses membakar di dalam ketuhar agar adunan masak.">
+          <span class="opt-label">B</span>
+          <span class="opt-text">Banana Muffins.</span>
+        </button>
+      
+        <button class="option" data-label="C" data-correct="false" data-rationale="Bater pancake perlu dimasak di atas kuali dengan sedikit lemak atau mentega.">
+          <span class="opt-label">C</span>
+          <span class="opt-text">Pancake.</span>
+        </button>
+      
+        <button class="option" data-label="D" data-correct="false" data-rationale="Telur memerlukan haba daripada kuali penggoreng untuk menjadi omelette.">
+          <span class="opt-label">D</span>
+          <span class="opt-text">Omelette.</span>
+        </button>
+      </div>
+          <div class="feedback hidden"></div>
+          <button class="next-btn hidden">Next Question →</button>
+        </div>
+      
+        <div class="question" data-index="17">
+          <div class="q-header">
+            <span class="q-number">Question 18</span>
+            <span class="q-of">of 30</span>
+          </div>
+          <div class="q-text">Apakah peranan 'Perisa' dalam memastikan kualiti hidangan sarapan?</div>
+          <div class="options">
+        <button class="option" data-label="A" data-correct="true" data-rationale="Perisa yang baik datang daripada keseimbangan bahan mentah dan rempah, bukannya bahan kimia tambahan sahaja.">
+          <span class="opt-label">A</span>
+          <span class="opt-text">Mewujudkan gabungan rasa yang harmoni daripada bahan semula jadi.</span>
+        </button>
+      
+        <button class="option" data-label="B" data-correct="false" data-rationale="Perisa berkualiti seharusnya datang daripada bahan asli, bukan hanya bergantung pada penambah perasa tiruan.">
+          <span class="opt-label">B</span>
+          <span class="opt-text">Menambahkan sebanyak mungkin MSG ke dalam makanan.</span>
+        </button>
+      
+        <button class="option" data-label="C" data-correct="false" data-rationale="Kualiti yang tinggi biasanya melibatkan profil rasa yang kompleks dan seimbang.">
+          <span class="opt-label">C</span>
+          <span class="opt-text">Memastikan makanan hanya mempunyai satu rasa yang dominan sahaja.</span>
+        </button>
+      
+        <button class="option" data-label="D" data-correct="false" data-rationale="Warna adalah berkaitan dengan aspek penampilan, bukannya perisa.">
+          <span class="opt-label">D</span>
+          <span class="opt-text">Hanya memberikan warna yang terang kepada makanan.</span>
+        </button>
+      </div>
+          <div class="feedback hidden"></div>
+          <button class="next-btn hidden">Next Question →</button>
+        </div>
+      
+        <div class="question" data-index="18">
+          <div class="q-header">
+            <span class="q-number">Question 19</span>
+            <span class="q-of">of 30</span>
+          </div>
+          <div class="q-text">Hidangan sarapan Timur Tengah yang dikenali sebagai 'Shakshuka' mempunyai profil perisa daripada bahan apakah?</div>
+          <div class="options">
+        <button class="option" data-label="A" data-correct="true" data-rationale="Kombinasi ini memberikan rasa yang unik dan kaya yang menjadi ciri khas hidangan tersebut.">
+          <span class="opt-label">A</span>
+          <span class="opt-text">Tomato masam manis, telur berlemak, dan rempah jintan manis.</span>
+        </button>
+      
+        <button class="option" data-label="B" data-correct="false" data-rationale="Ini adalah profil perisa untuk Nasi Lemak, bukan Shakshuka.">
+          <span class="opt-label">B</span>
+          <span class="opt-text">Santan pekat dan ikan bilis goreng garing.</span>
+        </button>
+      
+        <button class="option" data-label="C" data-correct="false" data-rationale="Shakshuka adalah hidangan berasaskan kuah tomato dan telur, bukan sekadar roti mentega.">
+          <span class="opt-label">C</span>
+          <span class="opt-text">Hanya mentega dan roti bakar kosong.</span>
+        </button>
+      
+        <button class="option" data-label="D" data-correct="false" data-rationale="Ini bukan profil perisa tradisional bagi masakan Timur Tengah tersebut.">
+          <span class="opt-label">D</span>
+          <span class="opt-text">Kicap manis dan bawang goreng sahaja.</span>
+        </button>
+      </div>
+          <div class="feedback hidden"></div>
+          <button class="next-btn hidden">Next Question →</button>
+        </div>
+      
+        <div class="question" data-index="19">
+          <div class="q-header">
+            <span class="q-number">Question 20</span>
+            <span class="q-of">of 30</span>
+          </div>
+          <div class="q-text">Apakah kaedah memasak yang digunakan dalam penyediaan 'Chai Poh Omelette'?</div>
+          <div class="options">
+        <button class="option" data-label="A" data-correct="true" data-rationale="Telur dimasak di atas pan dengan sedikit minyak untuk mendapatkan tekstur yang rata dan masak sekata.">
+          <span class="opt-label">A</span>
+          <span class="opt-text">Pan frying.</span>
+        </button>
+      
+        <button class="option" data-label="B" data-correct="false" data-rationale="Menggoreng dalam minyak penuh akan menjadikan omelette terlalu berminyak dan tidak mengikut cara penyediaan yang betul.">
+          <span class="opt-label">B</span>
+          <span class="opt-text">Deep frying.</span>
+        </button>
+      
+        <button class="option" data-label="C" data-correct="false" data-rationale="Mengukus telur akan menghasilkan tekstur yang berbeza, lebih kepada kastard telur.">
+          <span class="opt-label">C</span>
+          <span class="opt-text">Mengukus.</span>
+        </button>
+      
+        <button class="option" data-label="D" data-correct="false" data-rationale="Merebus biasanya dilakukan untuk telur di dalam cangkerang, bukan telur yang sudah dikacau.">
+          <span class="opt-label">D</span>
+          <span class="opt-text">Merebus.</span>
+        </button>
+      </div>
+          <div class="feedback hidden"></div>
+          <button class="next-btn hidden">Next Question →</button>
+        </div>
+      
+        <div class="question" data-index="20">
+          <div class="q-header">
+            <span class="q-number">Question 21</span>
+            <span class="q-of">of 30</span>
+          </div>
+          <div class="q-text">Dalam penyediaan Nasi Dagang, mengapakah beras perlu dikukus sebanyak dua kali?</div>
+          <div class="options">
+        <button class="option" data-label="A" data-correct="true" data-rationale="Proses pengukusan kedua biasanya dilakukan selepas nasi dicampur dengan santan untuk memastikan penyerapan rasa yang maksimum.">
+          <span class="opt-label">A</span>
+          <span class="opt-text">Untuk memastikan nasi masak sepenuhnya bersama santan.</span>
+        </button>
+      
+        <button class="option" data-label="B" data-correct="false" data-rationale="Nasi Dagang menggunakan beras wangi, dan tujuannya adalah untuk mengekalkan atau meningkatkan aroma.">
+          <span class="opt-label">B</span>
+          <span class="opt-text">Untuk mengurangkan bau wangi beras tersebut.</span>
+        </button>
+      
+        <button class="option" data-label="C" data-correct="false" data-rationale="Pengukusan bertujuan untuk melembutkan nasi, bukannya mengeraskannya.">
+          <span class="opt-label">C</span>
+          <span class="opt-text">Supaya nasi menjadi lebih keras dan sukar pecah.</span>
+        </button>
+      
+        <button class="option" data-label="D" data-correct="false" data-rationale="Santan dikekalkan dalam proses ini untuk memberikan rasa lemak yang menjadi ciri khas hidangan.">
+          <span class="opt-label">D</span>
+          <span class="opt-text">Untuk membuang semua kandungan lemak santan.</span>
+        </button>
+      </div>
+          <div class="feedback hidden"></div>
+          <button class="next-btn hidden">Next Question →</button>
+        </div>
+      
+        <div class="question" data-index="21">
+          <div class="q-header">
+            <span class="q-number">Question 22</span>
+            <span class="q-of">of 30</span>
+          </div>
+          <div class="q-text">Manakah antara berikut merupakan aspek 'Penampilan' dalam kualiti hidangan?</div>
+          <div class="options">
+        <button class="option" data-label="A" data-correct="true" data-rationale="Persembahan visual yang baik dapat meningkatkan jangkaan dan selera makan pelanggan.">
+          <span class="opt-label">A</span>
+          <span class="opt-text">Susunan makanan dalam pinggan yang kemas dan menarik.</span>
+        </button>
+      
+        <button class="option" data-label="B" data-correct="false" data-rationale="Ini merujuk kepada aspek rasa, bukan penampilan fizikal.">
+          <span class="opt-label">B</span>
+          <span class="opt-text">Keseimbangan rasa antara masin dan manis.</span>
+        </button>
+      
+        <button class="option" data-label="C" data-correct="false" data-rationale="Suhu adalah sebahagian daripada kualiti perkhidmatan dan tekstur, bukan persembahan visual.">
+          <span class="opt-label">C</span>
+          <span class="opt-text">Tahap kepanasan makanan semasa dihidangkan.</span>
+        </button>
+      
+        <button class="option" data-label="D" data-correct="false" data-rationale="Kandungan nutrien atau kalori tidak dapat dilihat secara visual melalui penampilan sahaja.">
+          <span class="opt-label">D</span>
+          <span class="opt-text">Jumlah kalori yang terkandung dalam hidangan.</span>
+        </button>
+      </div>
+          <div class="feedback hidden"></div>
+          <button class="next-btn hidden">Next Question →</button>
+        </div>
+      
+        <div class="question" data-index="22">
+          <div class="q-header">
+            <span class="q-number">Question 23</span>
+            <span class="q-of">of 30</span>
+          </div>
+          <div class="q-text">Mengapakah penggunaan sukatan bahan yang tepat dianggap kritikal dalam penyediaan sarapan?</div>
+          <div class="options">
+        <button class="option" data-label="A" data-correct="true" data-rationale="Tanpa sukatan yang betul, kualiti makanan akan berubah-ubah setiap kali disediakan.">
+          <span class="opt-label">A</span>
+          <span class="opt-text">Untuk menjamin konsistensi rasa dan saiz hidangan.</span>
+        </button>
+      
+        <button class="option" data-label="B" data-correct="false" data-rationale="Sukatan yang tepat sebenarnya membantu mempercepatkan proses kerana tidak perlu membetulkan rasa berkali-kali.">
+          <span class="opt-label">B</span>
+          <span class="opt-text">Supaya proses memasak menjadi lebih lambat.</span>
+        </button>
+      
+        <button class="option" data-label="C" data-correct="false" data-rationale="Sukatan diperlukan untuk semua bahan, bukan terhad kepada satu jenis rempah.">
+          <span class="opt-label">C</span>
+          <span class="opt-text">Untuk memastikan hanya satu rempah sahaja digunakan.</span>
+        </button>
+      
+        <button class="option" data-label="D" data-correct="false" data-rationale="Sukatan yang tepat direka untuk mengurangkan pembaziran dengan menggunakan kuantiti yang diperlukan sahaja.">
+          <span class="opt-label">D</span>
+          <span class="opt-text">Untuk meningkatkan pembaziran bahan mentah.</span>
+        </button>
+      </div>
+          <div class="feedback hidden"></div>
+          <button class="next-btn hidden">Next Question →</button>
+        </div>
+      
+        <div class="question" data-index="23">
+          <div class="q-header">
+            <span class="q-number">Question 24</span>
+            <span class="q-of">of 30</span>
+          </div>
+          <div class="q-text">Apakah ciri utama hidangan 'Scandinavian Smørrebrød' dari segi persembahan?</div>
+          <div class="options">
+        <button class="option" data-label="A" data-correct="true" data-rationale="Smørrebrød adalah sandwic terbuka yang menekankan keindahan susunan bahan di atasnya.">
+          <span class="opt-label">A</span>
+          <span class="opt-text">Dihias dengan topping secara estetik di atas roti.</span>
+        </button>
+      
+        <button class="option" data-label="B" data-correct="false" data-rationale="Ini adalah cara penyediaan untuk bubur atau sup, bukan sandwic terbuka.">
+          <span class="opt-label">B</span>
+          <span class="opt-text">Dihidangkan di dalam mangkuk yang dalam dengan sup.</span>
+        </button>
+      
+        <button class="option" data-label="C" data-correct="false" data-rationale="Smørrebrød mengekalkan bentuk asal bahan-bahannya untuk nilai estetika.">
+          <span class="opt-label">C</span>
+          <span class="opt-text">Semua bahan dihancurkan menjadi satu pes.</span>
+        </button>
+      
+        <button class="option" data-label="D" data-correct="false" data-rationale="Persembahan estetik biasanya memerlukan penggunaan pinggan atau papan hidang yang sesuai.">
+          <span class="opt-label">D</span>
+          <span class="opt-text">Hanya dihidangkan dalam bungkusan kertas plastik.</span>
+        </button>
+      </div>
+          <div class="feedback hidden"></div>
+          <button class="next-btn hidden">Next Question →</button>
+        </div>
+      
+        <div class="question" data-index="24">
+          <div class="q-header">
+            <span class="q-number">Question 25</span>
+            <span class="q-of">of 30</span>
+          </div>
+          <div class="q-text">Dalam penyediaan 'French Toast', apakah proses yang perlu dilakukan sebelum roti dimasak di atas pan?</div>
+          <div class="options">
+        <button class="option" data-label="A" data-correct="true" data-rationale="Pencelupan membolehkan roti menyerap adunan telur sebelum ia digoreng tohor untuk kelembutan di dalam.">
+          <span class="opt-label">A</span>
+          <span class="opt-text">Roti dicelup dengan telur.</span>
+        </button>
+      
+        <button class="option" data-label="B" data-correct="false" data-rationale="Merebus akan menyebabkan roti hancur dan kehilangan bentuknya.">
+          <span class="opt-label">B</span>
+          <span class="opt-text">Roti direbus di dalam air panas.</span>
+        </button>
+      
+        <button class="option" data-label="C" data-correct="false" data-rationale="French toast menggunakan kepingan roti yang utuh, bukan serbuk roti.">
+          <span class="opt-label">C</span>
+          <span class="opt-text">Roti dikisar sehingga menjadi serbuk.</span>
+        </button>
+      
+        <button class="option" data-label="D" data-correct="false" data-rationale="Hanya sedikit haba diperlukan untuk memasak telur, bukannya membakar roti sehingga hangus.">
+          <span class="opt-label">D</span>
+          <span class="opt-text">Roti dibakar sehingga menjadi hangus.</span>
+        </button>
+      </div>
+          <div class="feedback hidden"></div>
+          <button class="next-btn hidden">Next Question →</button>
+        </div>
+      
+        <div class="question" data-index="25">
+          <div class="q-header">
+            <span class="q-number">Question 26</span>
+            <span class="q-of">of 30</span>
+          </div>
+          <div class="q-text">Apakah kelebihan utama menggunakan teknik 'mereneh' bagi kuah lodeh dalam hidangan Lontong?</div>
+          <div class="options">
+        <button class="option" data-label="A" data-correct="true" data-rationale="Haba perlahan semasa mereneh membolehkan struktur sayur menjadi lembut tanpa menghancurkannya.">
+          <span class="opt-label">A</span>
+          <span class="opt-text">Memastikan sayur-sayuran masak sepenuhnya dan rasa bahan sebati.</span>
+        </button>
+      
+        <button class="option" data-label="B" data-correct="false" data-rationale="Mereneh biasanya mengekalkan cecair, manakala teknik untuk mengeringkan kuah adalah menumis atau memasak dengan api besar.">
+          <span class="opt-label">B</span>
+          <span class="opt-text">Untuk menjadikan kuah kering dengan cepat.</span>
+        </button>
+      
+        <button class="option" data-label="C" data-correct="false" data-rationale="Lodeh secara tradisinya menggunakan santan, dan ia direneh bersama untuk mendapatkan rasa lemak.">
+          <span class="opt-label">C</span>
+          <span class="opt-text">Untuk mengelakkan penggunaan santan.</span>
+        </button>
+      
+        <button class="option" data-label="D" data-correct="false" data-rationale="Tujuan memasak sayur dalam lodeh adalah untuk melembutkannya.">
+          <span class="opt-label">D</span>
+          <span class="opt-text">Supaya tekstur sayur kekal keras dan mentah.</span>
+        </button>
+      </div>
+          <div class="feedback hidden"></div>
+          <button class="next-btn hidden">Next Question →</button>
+        </div>
+      
+        <div class="question" data-index="26">
+          <div class="q-header">
+            <span class="q-number">Question 27</span>
+            <span class="q-of">of 30</span>
+          </div>
+          <div class="q-text">Antara berikut, yang manakah merupakan minuman sihat yang disyorkan untuk sarapan pagi mengikut panduan?</div>
+          <div class="options">
+        <button class="option" data-label="A" data-correct="true" data-rationale="Minuman ini membekalkan vitamin dan kalsium yang diperlukan oleh tubuh.">
+          <span class="opt-label">A</span>
+          <span class="opt-text">Jus segar dan susu.</span>
+        </button>
+      
+        <button class="option" data-label="B" data-correct="false" data-rationale="Minuman bergas mengandungi kandungan gula yang sangat tinggi dan bukan pilihan sihat untuk sarapan.">
+          <span class="opt-label">B</span>
+          <span class="opt-text">Minuman berkarbonat (bergas).</span>
+        </button>
+      
+        <button class="option" data-label="C" data-correct="false" data-rationale="Pewarna tiruan dan gula berlebihan tidak menyumbang kepada pemakanan seimbang.">
+          <span class="opt-label">C</span>
+          <span class="opt-text">Air sirap dengan pewarna tiruan yang pekat.</span>
+        </button>
+      
+        <button class="option" data-label="D" data-correct="false" data-rationale="Keseimbangan rasa memerlukan kawalan gula untuk dikategorikan sebagai sihat.">
+          <span class="opt-label">D</span>
+          <span class="opt-text">Kopi yang ditambah pemanis buatan yang berlebihan.</span>
+        </button>
+      </div>
+          <div class="feedback hidden"></div>
+          <button class="next-btn hidden">Next Question →</button>
+        </div>
+      
+        <div class="question" data-index="27">
+          <div class="q-header">
+            <span class="q-number">Question 28</span>
+            <span class="q-of">of 30</span>
+          </div>
+          <div class="q-text">Bagi hidangan 'American Pancakes', apakah standard kualiti bagi teksturnya?</div>
+          <div class="options">
+        <button class="option" data-label="A" data-correct="true" data-rationale="Penggunaan agen penaik yang betul dalam bater menghasilkan tekstur yang ringan dan tidak padat.">
+          <span class="opt-label">A</span>
+          <span class="opt-text">Harus gebu dan lembut.</span>
+        </button>
+      
+        <button class="option" data-label="B" data-correct="false" data-rationale="Ini lebih kepada ciri 'crepe' atau kepingan nipis, bukan gaya Amerika yang tebal.">
+          <span class="opt-label">B</span>
+          <span class="opt-text">Harus nipis dan garing seperti keropok.</span>
+        </button>
+      
+        <button class="option" data-label="C" data-correct="false" data-rationale="Tekstur kenyal menandakan perkembangan gluten yang berlebihan yang tidak diingini dalam pancake.">
+          <span class="opt-label">C</span>
+          <span class="opt-text">Harus kenyal seperti getah.</span>
+        </button>
+      
+        <button class="option" data-label="D" data-correct="false" data-rationale="Pancake yang masak sempurna tidak seharusnya mempunyai bater yang masih cair di dalamnya.">
+          <span class="opt-label">D</span>
+          <span class="opt-text">Harus berair di bahagian tengah.</span>
+        </button>
+      </div>
+          <div class="feedback hidden"></div>
+          <button class="next-btn hidden">Next Question →</button>
+        </div>
+      
+        <div class="question" data-index="28">
+          <div class="q-header">
+            <span class="q-number">Question 29</span>
+            <span class="q-of">of 30</span>
+          </div>
+          <div class="q-text">Mengapakah keaslian (authenticity) penting dalam penyediaan menu sarapan tempatan?</div>
+          <div class="options">
+        <button class="option" data-label="A" data-correct="true" data-rationale="Identiti budaya dikekalkan melalui penggunaan bahan dan teknik yang telah diwarisi.">
+          <span class="opt-label">A</span>
+          <span class="opt-text">Untuk mengekalkan identiti masakan dengan resipi tradisional.</span>
+        </button>
+      
+        <button class="option" data-label="B" data-correct="false" data-rationale="Keaslian tempatan bermaksud menonjolkan perbezaan budaya, bukan menyamakannya dengan budaya lain.">
+          <span class="opt-label">B</span>
+          <span class="opt-text">Untuk memastikan semua makanan rasa sama seperti makanan barat.</span>
+        </button>
+      
+        <button class="option" data-label="C" data-correct="false" data-rationale="Resipi tradisional biasanya mengutamakan bahan-bahan semula jadi.">
+          <span class="opt-label">C</span>
+          <span class="opt-text">Supaya kita boleh menggunakan bahan tiruan dengan lebih banyak.</span>
+        </button>
+      
+        <button class="option" data-label="D" data-correct="false" data-rationale="Masakan tradisional sering kali memerlukan proses yang lebih teliti berbanding makanan segera.">
+          <span class="opt-label">D</span>
+          <span class="opt-text">Untuk memudahkan proses memasak secara segera (instant).</span>
+        </button>
+      </div>
+          <div class="feedback hidden"></div>
+          <button class="next-btn hidden">Next Question →</button>
+        </div>
+      
+        <div class="question" data-index="29">
+          <div class="q-header">
+            <span class="q-number">Question 30</span>
+            <span class="q-of">of 30</span>
+          </div>
+          <div class="q-text">Apakah fungsi utama 'Gulai Ikan Tongkol' dalam hidangan Nasi Dagang?</div>
+          <div class="options">
+        <button class="option" data-label="A" data-correct="true" data-rationale="Rempah gulai dan santan direneh bersama ikan untuk menghasilkan kuah yang kaya dan beraroma.">
+          <span class="opt-label">A</span>
+          <span class="opt-text">Sebagai lauk utama yang dimasak dengan teknik mereneh.</span>
+        </button>
+      
+        <button class="option" data-label="B" data-correct="false" data-rationale="Gulai adalah komponen utama hidangan, manakala hiasan hijau biasanya datang daripada sayuran.">
+          <span class="opt-label">B</span>
+          <span class="opt-text">Sebagai hiasan berwarna hijau di tepi pinggan.</span>
+        </button>
+      
+        <button class="option" data-label="C" data-correct="false" data-rationale="Gulai adalah masakan berkuah, tujuannya bukan untuk merangupkan nasi.">
+          <span class="opt-label">C</span>
+          <span class="opt-text">Untuk memberikan tekstur garing kepada nasi.</span>
+        </button>
+      
+        <button class="option" data-label="D" data-correct="false" data-rationale="Gulai ikan adalah hidangan utama yang berprotein dan berlemak, bukannya pencuci mulut.">
+          <span class="opt-label">D</span>
+          <span class="opt-text">Sebagai ejen pencuci mulut selepas makan nasi.</span>
+        </button>
+      </div>
+          <div class="feedback hidden"></div>
+          <button class="next-btn hidden">Next Question →</button>
+        </div>
+      
+  </div>
+  
+  <div class="results" id="results">
+    <h2>Quiz Complete!</h2>
+    <div class="score" id="score">0%</div>
+    <div class="score-text" id="score-text">You got 0 out of 30 correct</div>
+    <button class="restart-btn" onclick="restart()">Try Again</button>
+  </div>
+</div>
+
+<script>
+const quizData = [{"question":"Mengapakah pemilihan kaedah memasak seperti mengukus dan membakar dianggap penting dalam penyediaan sarapan pagi?","options":[{"label":"A","text":"Untuk menjaga kesihatan dengan mengurangkan penggunaan minyak.","isCorrect":true,"rationale":"Kaedah lembap atau kering tanpa rendaman minyak membantu mengurangkan kandungan lemak dalam hidangan."},{"label":"B","text":"Untuk memastikan makanan mempunyai rasa yang lebih masin.","isCorrect":false,"rationale":"Kaedah memasak biasanya tidak menentukan tahap kemasinan, sebaliknya ia ditentukan oleh perasa yang ditambah."},{"label":"C","text":"Untuk membolehkan makanan disimpan lebih lama dalam suhu bilik.","isCorrect":false,"rationale":"Suhu penyimpanan adalah faktor utama ketahanan makanan, bukannya teknik mengukus atau membakar semata-mata."},{"label":"D","text":"Untuk meningkatkan penggunaan lemak tepu dalam hidangan.","isCorrect":false,"rationale":"Mengukus dan membakar sebenarnya bertujuan untuk meminimumkan penggunaan lemak tambahan."}]},{"question":"Apakah teknik memasak yang digunakan untuk menyediakan sambal ikan bilis bagi hidangan Nasi Lemak?","options":[{"label":"A","text":"Mereneh sehingga pecah minyak.","isCorrect":true,"rationale":"Mereneh dengan api sederhana membolehkan cili masak dengan sekata dan mengeluarkan minyak untuk rasa yang lebih sedap."},{"label":"B","text":"Merebus dalam air yang banyak.","isCorrect":false,"rationale":"Merebus biasanya digunakan untuk telur atau nasi, bukannya untuk menghasilkan sambal yang berminyak."},{"label":"C","text":"Mengukus dalam periuk pengukus.","isCorrect":false,"rationale":"Mengukus tidak akan menghasilkan tekstur sambal yang pecah minyak dan garing."},{"label":"D","text":"Membakar di dalam oven.","isCorrect":false,"rationale":"Membakar biasanya digunakan untuk pastri atau daging, bukan teknik standard untuk sambal tradisional."}]},{"question":"Bagi penyediaan Nasi Lemak, apakah dua proses yang boleh terlibat dalam memasak nasinya?","options":[{"label":"A","text":"Merebus dan mengukus.","isCorrect":true,"rationale":"Nasi boleh direbus bersama santan dan kemudian dikukus untuk memastikan ia masak dengan tekstur yang cantik."},{"label":"B","text":"Mereneh dan menggoreng tohor.","isCorrect":false,"rationale":"Menggoreng tohor biasanya digunakan untuk lauk seperti ikan bilis, bukannya untuk memasak nasi."},{"label":"C","text":"Membakar dan mencelur.","isCorrect":false,"rationale":"Membakar nasi akan menghasilkan tekstur yang keras dan bukan kaedah standard Nasi Lemak."},{"label":"D","text":"Menumis dan memanggang.","isCorrect":false,"rationale":"Memanggang nasi bukan teknik untuk mendapatkan tekstur nasi lemak yang lembut dan berlemak."}]},{"question":"Bagaimanakah tekstur nasi himpit dihasilkan mengikut sumber yang diberikan?","options":[{"label":"A","text":"Direbus sehingga masak dan kemudian dimasukkan ke dalam acuan untuk dipadatkan.","isCorrect":true,"rationale":"Proses menghimpit dalam acuan adalah langkah kritikal untuk memastikan nasi menjadi padat dan mudah dipotong."},{"label":"B","text":"Dikukus dua kali dengan santan pekat.","isCorrect":false,"rationale":"Ini adalah teknik yang lebih sinonim dengan penyediaan Nasi Dagang."},{"label":"C","text":"Digoreng dengan minyak yang sedikit sehingga keperangan.","isCorrect":false,"rationale":"Nasi himpit tidak digoreng; menggoreng akan mengubah tekstur lembutnya menjadi garing."},{"label":"D","text":"Dibakar di dalam ketuhar sehingga kering.","isCorrect":false,"rationale":"Membakar akan menghilangkan kelembapan yang diperlukan untuk memadatkan nasi himpit."}]},{"question":"Apakah bahan yang memberikan warna biru pada nasi dalam hidangan Nasi Kerabu?","options":[{"label":"A","text":"Bunga telang.","isCorrect":true,"rationale":"Air rebusan bunga telang adalah pewarna semula jadi yang memberikan warna biru ikonik kepada Nasi Kerabu."},{"label":"B","text":"Daun pandan.","isCorrect":false,"rationale":"Daun pandan memberikan aroma dan warna hijau, bukan warna biru."},{"label":"C","text":"Kunyit hidup.","isCorrect":false,"rationale":"Kunyit digunakan untuk memberikan warna kuning dalam masakan."},{"label":"D","text":"Asam keping.","isCorrect":false,"rationale":"Asam keping digunakan untuk memberi rasa masam, bukan untuk tujuan pewarnaan."}]},{"question":"Antara berikut, hidangan manakah yang menggunakan teknik 'pan frying' (menggoreng tohor) dalam penyediaannya?","options":[{"label":"A","text":"Roti Canai.","isCorrect":true,"rationale":"Roti canai dimasak di atas kuali leper dengan sedikit minyak untuk mendapatkan permukaan yang garing."},{"label":"B","text":"Nasi Dagang.","isCorrect":false,"rationale":"Nasi Dagang disediakan melalui teknik mengukus, bukannya menggunakan kuali leper."},{"label":"C","text":"Dim Sum.","isCorrect":false,"rationale":"Dim Sum biasanya dikukus di dalam pengukus buluh untuk mengekalkan kelembapannya."},{"label":"D","text":"Bubur Nasi.","isCorrect":false,"rationale":"Bubur nasi memerlukan kuantiti air yang banyak (merebus), bukan menggoreng di atas pan."}]},{"question":"Apakah perbezaan utama proses penyediaan bubur nasi berbanding nasi biasa?","options":[{"label":"A","text":"Bubur nasi direbus dengan air yang lebih banyak sehingga hancur.","isCorrect":true,"rationale":"Nisbah air yang tinggi adalah kunci untuk mendapatkan tekstur bubur yang cair dan lembut."},{"label":"B","text":"Bubur nasi hanya boleh disediakan dengan teknik mengukus.","isCorrect":false,"rationale":"Mengukus tidak akan menghasilkan tekstur berair yang diperlukan untuk bubur."},{"label":"C","text":"Bubur nasi memerlukan beras yang digoreng terlebih dahulu.","isCorrect":false,"rationale":"Menggoreng beras akan menjadikannya keras dan sukar untuk menjadi bubur yang lembut."},{"label":"D","text":"Bubur nasi tidak memerlukan haba semasa penyediaan.","isCorrect":false,"rationale":"Semua jenis bubur mengikut teks memerlukan proses merebus dengan haba."}]},{"question":"Apakah kaedah memasak yang digunakan untuk menghasilkan Scones?","options":[{"label":"A","text":"Membakar.","isCorrect":true,"rationale":"Scones adalah produk bakeri yang memerlukan haba kering di dalam oven untuk naik dan masak."},{"label":"B","text":"Mengukus.","isCorrect":false,"rationale":"Mengukus akan menghasilkan tekstur yang lembap dan kenyal, bukan tekstur garing yang ada pada scones."},{"label":"C","text":"Menggoreng dalam minyak penuh.","isCorrect":false,"rationale":"Menggoreng akan menjadikan scones terlalu berminyak dan tidak mengikut kaedah tradisional antarabangsa."},{"label":"D","text":"Mereneh.","isCorrect":false,"rationale":"Mereneh melibatkan cecair, manakala scones memerlukan persekitaran yang kering di dalam ketuhar."}]},{"question":"Hidangan sarapan antarabangsa manakah yang memerlukan peralatan khas yang dikenali sebagai 'iron'?","options":[{"label":"A","text":"Waffle.","isCorrect":true,"rationale":"Waffle iron memberikan bentuk corak kotak-kotak yang unik dan tekstur garing kepada bater waffle."},{"label":"B","text":"Pancake.","isCorrect":false,"rationale":"Pancake biasanya dimasak di atas kuali non-stick biasa (griddle/pan)."},{"label":"C","text":"Omelette.","isCorrect":false,"rationale":"Omelette hanya memerlukan kuali penggoreng biasa untuk melipat telur."},{"label":"D","text":"French Toast.","isCorrect":false,"rationale":"French toast dimasak di atas kuali leper selepas dicelup dengan adunan telur."}]},{"question":"Dalam aspek kualiti, apakah yang dimaksudkan dengan 'Konsisten'?","options":[{"label":"A","text":"Mempunyai rasa, tekstur, dan saiz yang seragam setiap kali disediakan.","isCorrect":true,"rationale":"Konsistensi memastikan pelanggan mendapat pengalaman yang sama tanpa mengira bila hidangan itu dipesan."},{"label":"B","text":"Menggunakan bahan yang paling mahal dalam setiap hidangan.","isCorrect":false,"rationale":"Harga bahan tidak menjamin keseragaman hasil masakan."},{"label":"C","text":"Menyediakan menu yang sentiasa berubah-ubah setiap hari.","isCorrect":false,"rationale":"Keseragaman adalah lawan kepada perubahan yang tidak terancang dalam kualiti makanan."},{"label":"D","text":"Hanya menyediakan satu jenis hidangan sahaja di sesebuah restoran.","isCorrect":false,"rationale":"Konsisten merujuk kepada kualiti penghasilan, bukan kepelbagaian pilihan menu."}]},{"question":"Bagaimanakah tekstur Roti Canai yang berkualiti diterangkan dalam teks?","options":[{"label":"A","text":"Luaran yang rangup tetapi lembut di bahagian dalam.","isCorrect":true,"rationale":"Tekstur ini dicapai melalui teknik penebaran yang betul dan kawalan suhu semasa menggoreng tohor."},{"label":"B","text":"Keras dan garing sepenuhnya seperti biskut.","isCorrect":false,"rationale":"Jika terlalu keras, roti canai akan sukar dimakan dan dianggap tidak berkualiti."},{"label":"C","text":"Sangat lembap dan melekit apabila disentuh.","isCorrect":false,"rationale":"Tekstur melekit biasanya menandakan doh yang belum masak dengan sempurna."},{"label":"D","text":"Sama seperti tekstur kek yang gebu.","isCorrect":false,"rationale":"Doh roti canai tidak menggunakan agen penaik seperti kek, jadi teksturnya lebih kepada berlapis."}]},{"question":"Apakah elemen yang membentuk aspek 'Pemakanan Seimbang' dalam sarapan pagi tempatan?","options":[{"label":"A","text":"Kombinasi karbohidrat, protein, serat, dan minuman sihat.","isCorrect":true,"rationale":"Gabungan kumpulan makanan ini memastikan tubuh mendapat nutrien yang lengkap untuk memulakan hari."},{"label":"B","text":"Hanya fokus kepada pengambilan karbohidrat yang tinggi.","isCorrect":false,"rationale":"Karbohidrat sahaja tidak mencukupi untuk keseimbangan nutrien tanpa protein dan serat."},{"label":"C","text":"Penggunaan pewarna tiruan yang menarik selera.","isCorrect":false,"rationale":"Pewarna tiruan bukan komponen nutrien dan tidak menyumbang kepada keseimbangan pemakanan."},{"label":"D","text":"Mengutamakan makanan yang mempunyai kandungan lemak yang tinggi.","isCorrect":false,"rationale":"Lemak berlebihan boleh memudaratkan kesihatan dan tidak dianggap seimbang."}]},{"question":"Dalam konteks sarapan antarabangsa, apakah maksud tekstur 'flaky' pada French Croissant?","options":[{"label":"A","text":"Tekstur yang rapuh, berlapis-lapis, dan mudah pecah.","isCorrect":true,"rationale":"Ini adalah ciri utama pastri yang dibuat dengan teknik perlapisan mentega dan doh (lamination)."},{"label":"B","text":"Tekstur yang kenyal dan sukar dikunyah.","isCorrect":false,"rationale":"Croissant yang kenyal menandakan teknik penyediaan yang salah atau produk yang sudah lama."},{"label":"C","text":"Permukaan yang licin dan padat.","isCorrect":false,"rationale":"Pastri 'flaky' tidak padat; ia mempunyai ruang udara di antara lapisan-lapisannya."},{"label":"D","text":"Bahagian dalam yang berair atau basah.","isCorrect":false,"rationale":"Croissant yang baik haruslah ringan dan tidak mengandungi kelembapan berlebihan di dalamnya."}]},{"question":"Bahan manakah yang dikategorikan sebagai sumber 'Protein' dalam sarapan tempatan mengikut panduan kualiti?","options":[{"label":"A","text":"Ikan bilis dan tempeh.","isCorrect":true,"rationale":"Kedua-dua bahan ini merupakan sumber protein utama (haiwan dan tumbuhan) yang sering dijumpai dalam sarapan Malaysia."},{"label":"B","text":"Timun dan ulam-ulaman.","isCorrect":false,"rationale":"Timun dan ulam dikategorikan sebagai sumber serat, bukan protein."},{"label":"C","text":"Nasi lemak dan roti canai.","isCorrect":false,"rationale":"Bahan berasaskan tepung dan beras ini adalah sumber karbohidrat utama."},{"label":"D","text":"Teh O dan Kopi O.","isCorrect":false,"rationale":"Minuman ini biasanya tidak membekalkan protein kecuali jika ditambah susu dalam jumlah besar."}]},{"question":"Apakah ciri utama hidangan 'Japanese Tamago Sando' dari segi tekstur?","options":[{"label":"A","text":"Telurnya mestilah halus.","isCorrect":true,"rationale":"Kehalusan tekstur telur adalah standard kualiti bagi sandwic telur gaya Jepun ini."},{"label":"B","text":"Telurnya mestilah garing dan keras.","isCorrect":false,"rationale":"Tekstur yang keras akan merosakkan kelembutan sandwic tersebut."},{"label":"C","text":"Roti yang digunakan mestilah sangat liat.","isCorrect":false,"rationale":"Sandwic biasanya menggunakan roti yang lembut agar sesuai dengan inti yang halus."},{"label":"D","text":"Mempunyai rasa pedas yang melampau.","isCorrect":false,"rationale":"Rasa pedas tidak merujuk kepada kualiti tekstur."}]},{"question":"Mengapakah kebersihan dan keselamatan makanan sangat ditekankan dalam penyediaan sarapan?","options":[{"label":"A","text":"Untuk mengelakkan pembiakan bakteria dan pencemaran.","isCorrect":true,"rationale":"Penyimpanan dan penyediaan yang bersih adalah kunci untuk mengelakkan keracunan makanan."},{"label":"B","text":"Untuk memastikan rupa makanan kelihatan lebih mahal.","isCorrect":false,"rationale":"Kebersihan berkaitan dengan kesihatan, manakala harga berkaitan dengan penjenamaan dan kos."},{"label":"C","text":"Supaya makanan boleh dibiarkan terdedah sepanjang hari.","isCorrect":false,"rationale":"Pendedahan yang lama sebenarnya meningkatkan risiko pencemaran walaupun pada mulanya ia bersih."},{"label":"D","text":"Hanya untuk memenuhi syarat hiasan pinggan.","isCorrect":false,"rationale":"Hiasan adalah sebahagian daripada penampilan, bukan keselamatan makanan."}]},{"question":"Antara berikut, yang manakah merupakan contoh hidangan sarapan pagi antarabangsa yang tidak melibatkan proses memasak?","options":[{"label":"A","text":"Cuts Fruits (Buah-buahan potong).","isCorrect":true,"rationale":"Buah-buahan hanya memerlukan kemahiran memotong dan persembahan tanpa bantuan haba."},{"label":"B","text":"Banana Muffins.","isCorrect":false,"rationale":"Muffins memerlukan proses membakar di dalam ketuhar agar adunan masak."},{"label":"C","text":"Pancake.","isCorrect":false,"rationale":"Bater pancake perlu dimasak di atas kuali dengan sedikit lemak atau mentega."},{"label":"D","text":"Omelette.","isCorrect":false,"rationale":"Telur memerlukan haba daripada kuali penggoreng untuk menjadi omelette."}]},{"question":"Apakah peranan 'Perisa' dalam memastikan kualiti hidangan sarapan?","options":[{"label":"A","text":"Mewujudkan gabungan rasa yang harmoni daripada bahan semula jadi.","isCorrect":true,"rationale":"Perisa yang baik datang daripada keseimbangan bahan mentah dan rempah, bukannya bahan kimia tambahan sahaja."},{"label":"B","text":"Menambahkan sebanyak mungkin MSG ke dalam makanan.","isCorrect":false,"rationale":"Perisa berkualiti seharusnya datang daripada bahan asli, bukan hanya bergantung pada penambah perasa tiruan."},{"label":"C","text":"Memastikan makanan hanya mempunyai satu rasa yang dominan sahaja.","isCorrect":false,"rationale":"Kualiti yang tinggi biasanya melibatkan profil rasa yang kompleks dan seimbang."},{"label":"D","text":"Hanya memberikan warna yang terang kepada makanan.","isCorrect":false,"rationale":"Warna adalah berkaitan dengan aspek penampilan, bukannya perisa."}]},{"question":"Hidangan sarapan Timur Tengah yang dikenali sebagai 'Shakshuka' mempunyai profil perisa daripada bahan apakah?","options":[{"label":"A","text":"Tomato masam manis, telur berlemak, dan rempah jintan manis.","isCorrect":true,"rationale":"Kombinasi ini memberikan rasa yang unik dan kaya yang menjadi ciri khas hidangan tersebut."},{"label":"B","text":"Santan pekat dan ikan bilis goreng garing.","isCorrect":false,"rationale":"Ini adalah profil perisa untuk Nasi Lemak, bukan Shakshuka."},{"label":"C","text":"Hanya mentega dan roti bakar kosong.","isCorrect":false,"rationale":"Shakshuka adalah hidangan berasaskan kuah tomato dan telur, bukan sekadar roti mentega."},{"label":"D","text":"Kicap manis dan bawang goreng sahaja.","isCorrect":false,"rationale":"Ini bukan profil perisa tradisional bagi masakan Timur Tengah tersebut."}]},{"question":"Apakah kaedah memasak yang digunakan dalam penyediaan 'Chai Poh Omelette'?","options":[{"label":"A","text":"Pan frying.","isCorrect":true,"rationale":"Telur dimasak di atas pan dengan sedikit minyak untuk mendapatkan tekstur yang rata dan masak sekata."},{"label":"B","text":"Deep frying.","isCorrect":false,"rationale":"Menggoreng dalam minyak penuh akan menjadikan omelette terlalu berminyak dan tidak mengikut cara penyediaan yang betul."},{"label":"C","text":"Mengukus.","isCorrect":false,"rationale":"Mengukus telur akan menghasilkan tekstur yang berbeza, lebih kepada kastard telur."},{"label":"D","text":"Merebus.","isCorrect":false,"rationale":"Merebus biasanya dilakukan untuk telur di dalam cangkerang, bukan telur yang sudah dikacau."}]},{"question":"Dalam penyediaan Nasi Dagang, mengapakah beras perlu dikukus sebanyak dua kali?","options":[{"label":"A","text":"Untuk memastikan nasi masak sepenuhnya bersama santan.","isCorrect":true,"rationale":"Proses pengukusan kedua biasanya dilakukan selepas nasi dicampur dengan santan untuk memastikan penyerapan rasa yang maksimum."},{"label":"B","text":"Untuk mengurangkan bau wangi beras tersebut.","isCorrect":false,"rationale":"Nasi Dagang menggunakan beras wangi, dan tujuannya adalah untuk mengekalkan atau meningkatkan aroma."},{"label":"C","text":"Supaya nasi menjadi lebih keras dan sukar pecah.","isCorrect":false,"rationale":"Pengukusan bertujuan untuk melembutkan nasi, bukannya mengeraskannya."},{"label":"D","text":"Untuk membuang semua kandungan lemak santan.","isCorrect":false,"rationale":"Santan dikekalkan dalam proses ini untuk memberikan rasa lemak yang menjadi ciri khas hidangan."}]},{"question":"Manakah antara berikut merupakan aspek 'Penampilan' dalam kualiti hidangan?","options":[{"label":"A","text":"Susunan makanan dalam pinggan yang kemas dan menarik.","isCorrect":true,"rationale":"Persembahan visual yang baik dapat meningkatkan jangkaan dan selera makan pelanggan."},{"label":"B","text":"Keseimbangan rasa antara masin dan manis.","isCorrect":false,"rationale":"Ini merujuk kepada aspek rasa, bukan penampilan fizikal."},{"label":"C","text":"Tahap kepanasan makanan semasa dihidangkan.","isCorrect":false,"rationale":"Suhu adalah sebahagian daripada kualiti perkhidmatan dan tekstur, bukan persembahan visual."},{"label":"D","text":"Jumlah kalori yang terkandung dalam hidangan.","isCorrect":false,"rationale":"Kandungan nutrien atau kalori tidak dapat dilihat secara visual melalui penampilan sahaja."}]},{"question":"Mengapakah penggunaan sukatan bahan yang tepat dianggap kritikal dalam penyediaan sarapan?","options":[{"label":"A","text":"Untuk menjamin konsistensi rasa dan saiz hidangan.","isCorrect":true,"rationale":"Tanpa sukatan yang betul, kualiti makanan akan berubah-ubah setiap kali disediakan."},{"label":"B","text":"Supaya proses memasak menjadi lebih lambat.","isCorrect":false,"rationale":"Sukatan yang tepat sebenarnya membantu mempercepatkan proses kerana tidak perlu membetulkan rasa berkali-kali."},{"label":"C","text":"Untuk memastikan hanya satu rempah sahaja digunakan.","isCorrect":false,"rationale":"Sukatan diperlukan untuk semua bahan, bukan terhad kepada satu jenis rempah."},{"label":"D","text":"Untuk meningkatkan pembaziran bahan mentah.","isCorrect":false,"rationale":"Sukatan yang tepat direka untuk mengurangkan pembaziran dengan menggunakan kuantiti yang diperlukan sahaja."}]},{"question":"Apakah ciri utama hidangan 'Scandinavian Smørrebrød' dari segi persembahan?","options":[{"label":"A","text":"Dihias dengan topping secara estetik di atas roti.","isCorrect":true,"rationale":"Smørrebrød adalah sandwic terbuka yang menekankan keindahan susunan bahan di atasnya."},{"label":"B","text":"Dihidangkan di dalam mangkuk yang dalam dengan sup.","isCorrect":false,"rationale":"Ini adalah cara penyediaan untuk bubur atau sup, bukan sandwic terbuka."},{"label":"C","text":"Semua bahan dihancurkan menjadi satu pes.","isCorrect":false,"rationale":"Smørrebrød mengekalkan bentuk asal bahan-bahannya untuk nilai estetika."},{"label":"D","text":"Hanya dihidangkan dalam bungkusan kertas plastik.","isCorrect":false,"rationale":"Persembahan estetik biasanya memerlukan penggunaan pinggan atau papan hidang yang sesuai."}]},{"question":"Dalam penyediaan 'French Toast', apakah proses yang perlu dilakukan sebelum roti dimasak di atas pan?","options":[{"label":"A","text":"Roti dicelup dengan telur.","isCorrect":true,"rationale":"Pencelupan membolehkan roti menyerap adunan telur sebelum ia digoreng tohor untuk kelembutan di dalam."},{"label":"B","text":"Roti direbus di dalam air panas.","isCorrect":false,"rationale":"Merebus akan menyebabkan roti hancur dan kehilangan bentuknya."},{"label":"C","text":"Roti dikisar sehingga menjadi serbuk.","isCorrect":false,"rationale":"French toast menggunakan kepingan roti yang utuh, bukan serbuk roti."},{"label":"D","text":"Roti dibakar sehingga menjadi hangus.","isCorrect":false,"rationale":"Hanya sedikit haba diperlukan untuk memasak telur, bukannya membakar roti sehingga hangus."}]},{"question":"Apakah kelebihan utama menggunakan teknik 'mereneh' bagi kuah lodeh dalam hidangan Lontong?","options":[{"label":"A","text":"Memastikan sayur-sayuran masak sepenuhnya dan rasa bahan sebati.","isCorrect":true,"rationale":"Haba perlahan semasa mereneh membolehkan struktur sayur menjadi lembut tanpa menghancurkannya."},{"label":"B","text":"Untuk menjadikan kuah kering dengan cepat.","isCorrect":false,"rationale":"Mereneh biasanya mengekalkan cecair, manakala teknik untuk mengeringkan kuah adalah menumis atau memasak dengan api besar."},{"label":"C","text":"Untuk mengelakkan penggunaan santan.","isCorrect":false,"rationale":"Lodeh secara tradisinya menggunakan santan, dan ia direneh bersama untuk mendapatkan rasa lemak."},{"label":"D","text":"Supaya tekstur sayur kekal keras dan mentah.","isCorrect":false,"rationale":"Tujuan memasak sayur dalam lodeh adalah untuk melembutkannya."}]},{"question":"Antara berikut, yang manakah merupakan minuman sihat yang disyorkan untuk sarapan pagi mengikut panduan?","options":[{"label":"A","text":"Jus segar dan susu.","isCorrect":true,"rationale":"Minuman ini membekalkan vitamin dan kalsium yang diperlukan oleh tubuh."},{"label":"B","text":"Minuman berkarbonat (bergas).","isCorrect":false,"rationale":"Minuman bergas mengandungi kandungan gula yang sangat tinggi dan bukan pilihan sihat untuk sarapan."},{"label":"C","text":"Air sirap dengan pewarna tiruan yang pekat.","isCorrect":false,"rationale":"Pewarna tiruan dan gula berlebihan tidak menyumbang kepada pemakanan seimbang."},{"label":"D","text":"Kopi yang ditambah pemanis buatan yang berlebihan.","isCorrect":false,"rationale":"Keseimbangan rasa memerlukan kawalan gula untuk dikategorikan sebagai sihat."}]},{"question":"Bagi hidangan 'American Pancakes', apakah standard kualiti bagi teksturnya?","options":[{"label":"A","text":"Harus gebu dan lembut.","isCorrect":true,"rationale":"Penggunaan agen penaik yang betul dalam bater menghasilkan tekstur yang ringan dan tidak padat."},{"label":"B","text":"Harus nipis dan garing seperti keropok.","isCorrect":false,"rationale":"Ini lebih kepada ciri 'crepe' atau kepingan nipis, bukan gaya Amerika yang tebal."},{"label":"C","text":"Harus kenyal seperti getah.","isCorrect":false,"rationale":"Tekstur kenyal menandakan perkembangan gluten yang berlebihan yang tidak diingini dalam pancake."},{"label":"D","text":"Harus berair di bahagian tengah.","isCorrect":false,"rationale":"Pancake yang masak sempurna tidak seharusnya mempunyai bater yang masih cair di dalamnya."}]},{"question":"Mengapakah keaslian (authenticity) penting dalam penyediaan menu sarapan tempatan?","options":[{"label":"A","text":"Untuk mengekalkan identiti masakan dengan resipi tradisional.","isCorrect":true,"rationale":"Identiti budaya dikekalkan melalui penggunaan bahan dan teknik yang telah diwarisi."},{"label":"B","text":"Untuk memastikan semua makanan rasa sama seperti makanan barat.","isCorrect":false,"rationale":"Keaslian tempatan bermaksud menonjolkan perbezaan budaya, bukan menyamakannya dengan budaya lain."},{"label":"C","text":"Supaya kita boleh menggunakan bahan tiruan dengan lebih banyak.","isCorrect":false,"rationale":"Resipi tradisional biasanya mengutamakan bahan-bahan semula jadi."},{"label":"D","text":"Untuk memudahkan proses memasak secara segera (instant).","isCorrect":false,"rationale":"Masakan tradisional sering kali memerlukan proses yang lebih teliti berbanding makanan segera."}]},{"question":"Apakah fungsi utama 'Gulai Ikan Tongkol' dalam hidangan Nasi Dagang?","options":[{"label":"A","text":"Sebagai lauk utama yang dimasak dengan teknik mereneh.","isCorrect":true,"rationale":"Rempah gulai dan santan direneh bersama ikan untuk menghasilkan kuah yang kaya dan beraroma."},{"label":"B","text":"Sebagai hiasan berwarna hijau di tepi pinggan.","isCorrect":false,"rationale":"Gulai adalah komponen utama hidangan, manakala hiasan hijau biasanya datang daripada sayuran."},{"label":"C","text":"Untuk memberikan tekstur garing kepada nasi.","isCorrect":false,"rationale":"Gulai adalah masakan berkuah, tujuannya bukan untuk merangupkan nasi."},{"label":"D","text":"Sebagai ejen pencuci mulut selepas makan nasi.","isCorrect":false,"rationale":"Gulai ikan adalah hidangan utama yang berprotein dan berlemak, bukannya pencuci mulut."}]}];
+let currentQ = 0;
+let correctCount = 0;
+let answered = false;
+
+function init() {
+  document.querySelectorAll('.question').forEach((q, i) => {
+    q.classList.toggle('active', i === 0);
+  });
+  updateProgress();
+  
+  document.querySelectorAll('.option').forEach(opt => {
+    opt.addEventListener('click', () => selectOption(opt));
+  });
+  
+  document.querySelectorAll('.next-btn').forEach(btn => {
+    btn.addEventListener('click', nextQuestion);
+  });
+}
+
+function selectOption(opt) {
+  if (answered) return;
+  answered = true;
+  
+  const q = opt.closest('.question');
+  const options = q.querySelectorAll('.option');
+  const feedback = q.querySelector('.feedback');
+  const nextBtn = q.querySelector('.next-btn');
+  const isCorrect = opt.dataset.correct === 'true';
+  const rationale = opt.dataset.rationale;
+  
+  options.forEach(o => {
+    o.classList.add('disabled');
+    if (o.dataset.correct === 'true') o.classList.add('show-correct');
+  });
+  
+  opt.classList.add('selected');
+  opt.classList.add(isCorrect ? 'correct' : 'incorrect');
+  
+  if (isCorrect) {
+    correctCount++;
+    feedback.className = 'feedback correct';
+    feedback.innerHTML = '<strong>✓ Correct!</strong>' + (rationale ? rationale : '');
+  } else {
+    feedback.className = 'feedback incorrect';
+    const correctOpt = [...options].find(o => o.dataset.correct === 'true');
+    const correctRationale = correctOpt ? correctOpt.dataset.rationale : '';
+    feedback.innerHTML = '<strong>✗ Incorrect</strong>' + (correctRationale ? correctRationale : '');
+  }
+  
+  nextBtn.classList.remove('hidden');
+  if (currentQ === quizData.length - 1) {
+    nextBtn.textContent = 'See Results';
+  }
+}
+
+function nextQuestion() {
+  answered = false;
+  currentQ++;
+  
+  if (currentQ >= quizData.length) {
+    showResults();
+    return;
+  }
+  
+  document.querySelectorAll('.question').forEach((q, i) => {
+    q.classList.toggle('active', i === currentQ);
+  });
+  updateProgress();
+}
+
+function updateProgress() {
+  const pct = ((currentQ) / quizData.length) * 100;
+  document.querySelector('.progress-fill').style.width = pct + '%';
+}
+
+function showResults() {
+  document.querySelectorAll('.question').forEach(q => q.classList.remove('active'));
+  const results = document.getElementById('results');
+  results.classList.add('active');
+  
+  const pct = Math.round((correctCount / quizData.length) * 100);
+  document.getElementById('score').textContent = pct + '%';
+  document.getElementById('score-text').textContent = 'You got ' + correctCount + ' out of ' + quizData.length + ' correct';
+  
+  document.querySelector('.progress-fill').style.width = '100%';
+}
+
+function restart() {
+  currentQ = 0;
+  correctCount = 0;
+  answered = false;
+  
+  document.getElementById('results').classList.remove('active');
+  
+  document.querySelectorAll('.question').forEach((q, i) => {
+    q.classList.toggle('active', i === 0);
+    q.querySelectorAll('.option').forEach(o => {
+      o.classList.remove('selected', 'correct', 'incorrect', 'disabled', 'show-correct');
+    });
+    q.querySelector('.feedback').className = 'feedback hidden';
+    q.querySelector('.next-btn').classList.add('hidden');
+    q.querySelector('.next-btn').textContent = 'Next Question →';
+  });
+  
+  updateProgress();
+}
+
+init();
+</script>
+</body>
+</html>
